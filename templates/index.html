@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Natural Language to Intermediate Code Generator</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar glass-card">
+            <div class="brand-group">
+                <div class="brand-mark">NL</div>
+                <div>
+                    <h1>Natural Language to Intermediate Code Generator</h1>
+                    <p>Compiler Design Project</p>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <div class="clock" id="current-time"></div>
+                <button class="btn btn-outline" id="mode-toggle-btn">Normal Mode</button>
+                <button class="btn btn-soft" id="theme-toggle">Dark Mode</button>
+                <button class="btn btn-primary" id="compile-btn">Compile</button>
+                <button class="btn btn-secondary" id="clear-btn">Clear</button>
+                <button class="btn btn-outline" id="example-btn">Example</button>
+            </div>
+        </header>
+
+        <main class="main-layout">
+            <section class="editor-panel glass-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Compiler Input Editor</h2>
+                        <p>Enter natural language statements here. Use the buttons below for quick examples.</p>
+                    </div>
+                    <span class="label">Editor</span>
+                </div>
+                <div class="editor-shell">
+                    <div class="line-numbers" id="line-numbers"></div>
+                    <div class="editor-overlay" id="editor-overlay">
+                        <div class="editor-highlights" id="editor-highlights"></div>
+                    </div>
+                    <textarea id="source-input" placeholder="Enter natural language statements here...\nInput a\nInput b\nFind the sum of a and b\nIf a is greater than b then print a otherwise print b\nRepeat 5 times print hello"></textarea>
+                </div>
+                <div class="example-hint">Try: Arithmetic, Input, If, If Else, Loop</div>
+            </section>
+
+            <aside class="pipeline-panel glass-card">
+                <div class="section-header">
+                    <h2>Compiler Pipeline</h2>
+                    <p>Visual processing stages during compilation.</p>
+                </div>
+                <div class="pipeline-steps" id="pipeline-steps">
+                    <div class="pipeline-step active"><span>Natural Language</span></div>
+                    <div class="pipeline-step"><span>Lexer</span></div>
+                    <div class="pipeline-step"><span>Parser</span></div>
+                    <div class="pipeline-step"><span>AST</span></div>
+                    <div class="pipeline-step"><span>Pseudocode</span></div>
+                    <div class="pipeline-step"><span>Three Address Code</span></div>
+                </div>
+                <div class="pipeline-footer" id="pipeline-footer"></div>
+            </aside>
+
+            <section class="result-grid" id="result-grid">
+                <div class="result-card glass-card" id="tokens-card">
+                    <div class="card-head"><h3>TOKENS</h3><span class="pill" id="token-count-pill">0 tokens</span></div>
+                    <div class="table-wrap" id="tokens-table"></div>
+                </div>
+                <div class="result-card glass-card" id="ast-card">
+                    <div class="card-head"><h3>ABSTRACT SYNTAX TREE</h3></div>
+                    <div id="ast-tree" class="ast-tree"></div>
+                </div>
+
+                <div class="result-card glass-card" id="pseudocode-card">
+                    <div class="card-head"><h3>PSEUDOCODE</h3><button class="mini-btn" id="copy-pseudocode">Copy</button></div>
+                    <pre class="code-block" id="pseudocode-output"></pre>
+                </div>
+
+                <div class="result-card glass-card" id="tac-card">
+                    <div class="card-head"><h3>THREE ADDRESS CODE</h3><button class="mini-btn" id="copy-tac">Copy</button></div>
+                    <pre class="code-block" id="tac-output"></pre>
+                </div>
+
+                <div class="result-card glass-card stats-card">
+                    <div class="card-head"><h3><i data-lucide="bar-chart-2"></i> Compiler Statistics</h3></div>
+                    <div class="stats-grid">
+                        <div class="stat-item"><span>Tokens</span><strong id="stat-tokens">0</strong></div>
+                        <div class="stat-item"><span>Statements</span><strong id="stat-statements">0</strong></div>
+                        <div class="stat-item"><span>AST Nodes</span><strong id="stat-ast-nodes">0</strong></div>
+                        <div class="stat-item"><span>TAC Instructions</span><strong id="stat-tac">0</strong></div>
+                        <div class="stat-item"><span>Compilation Time</span><strong id="stat-time">0 ms</strong></div>
+                    </div>
+                </div>
+
+                <div class="result-card glass-card status-card">
+                    <div class="card-head"><h3><i data-lucide="activity"></i> Execution Status</h3></div>
+                    <div class="status-panel" id="status-panel">
+                        <div class="status-chip success" id="status-chip">Ready</div>
+                        <p id="status-message">Press compile to transform your statements.</p>
+                    </div>
+                    <div class="export-actions">
+                        <button class="btn btn-soft" id="copy-tokens">Copy Tokens</button>
+                        <button class="btn btn-soft" id="copy-ast">Copy AST</button>
+                        <button class="btn btn-soft" id="copy-pseudocode">Copy Pseudocode</button>
+                        <button class="btn btn-soft" id="copy-tac">Copy TAC</button>
+                        <button class="btn btn-soft" id="generate-report">Generate Report</button>
+                    </div>
+                    <div class="error-alert" id="error-alert" aria-live="assertive"></div>
+                </div>
+
+                <div class="result-card glass-card symbol-table-card" id="symbol-table-card">
+                    <div class="card-head"><h3>Symbol Table</h3></div>
+                    <div class="table-wrap" id="symbol-table"></div>
+                </div>
+            </section>
+
+            <section class="step-panel glass-card">
+                <div class="section-header">
+                    <div>
+                        <h2>Step-by-Step Compilation</h2>
+                        <p>Use this mode to follow the compiler phases one step at a time.</p>
+                    </div>
+                    <span class="label" id="step-label">Step 1</span>
+                </div>
+                <div class="step-content" id="step-content">
+                    <p id="step-description">Compile to begin and reveal phase-by-phase output.</p>
+                </div>
+                <div class="step-controls">
+                    <button class="btn btn-secondary" id="prev-step">Previous</button>
+                    <button class="btn btn-primary" id="next-step">Next</button>
+                </div>
+            </section>
+
+            <section class="bottom-panel glass-card">
+                <div class="section-header">
+                    <h2><i data-lucide="zap"></i> Example Inputs</h2>
+                    <p>Load starter statements into the editor.</p>
+                </div>
+                <div class="example-buttons" id="example-buttons">
+                    <button class="chip" data-example="arithmetic">Arithmetic</button>
+                    <button class="chip" data-example="input">Input</button>
+                    <button class="chip" data-example="if">If</button>
+                    <button class="chip" data-example="ifelse">If Else</button>
+                    <button class="chip" data-example="loop">Loop</button>
+                </div>
+            </section>
+            <section class="terminal-panel glass-card" id="terminal-panel">
+                <div class="section-header">
+                    <div>
+                        <h2><i data-lucide="terminal"></i> Compiler Terminal</h2>
+                        <p>Review step-by-step logs from the compilation process.</p>
+                    </div>
+                    <button class="btn btn-soft" id="clear-logs">Clear Logs</button>
+                </div>
+                <div class="log-body" id="log-body"></div>
+            </section>        </main>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <div class="spinner-overlay" id="spinner-overlay"><div class="loader"></div><span id="spinner-text">Compiling...</span></div>
+
+    <script src="https://unpkg.com/lucide@latest/dist/lucide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
